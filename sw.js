@@ -1,7 +1,7 @@
-const CACHE_VERSION = 'ledgerarc-pwa-89e9775e0fe53eeb';
+const CACHE_VERSION = 'ledgerarc-pwa-812feb012b051b60';
 const APP_SHELL = [
-  "./assets/index-CuD1THfg.css",
-  "./assets/index-DtW07XTH.js",
+  "./assets/index-CG6DsTLB.css",
+  "./assets/index-DQ2iZDbu.js",
   './',
   './index.html',
   './manifest.webmanifest',
