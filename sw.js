@@ -1,5 +1,7 @@
-const CACHE_VERSION = 'ledgerarc-pwa-v1';
+const CACHE_VERSION = 'ledgerarc-pwa-c972dc09ce2edec6';
 const APP_SHELL = [
+  "./assets/index-D2dGK0gW.js",
+  "./assets/index-DrSuzgID.css",
   './',
   './index.html',
   './manifest.webmanifest',
@@ -13,7 +15,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(APP_SHELL))
+       .then((cache) => cache.addAll(APP_SHELL.map(path => new Request(path, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -44,40 +46,18 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(self.registration.scope)) return;
 
-  // Navigation requests: network-first so updates land cleanly, instant offline cache fallback.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(() =>
-          caches.match('./index.html').then((cached) => cached || caches.match('./'))
-        )
-    );
-    return;
-  }
-
-  // Static assets: cache-first with background refresh when online.
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
-  );
+  // Keep the cached HTML paired with its own hashed scripts until the new worker installs.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    if (request.mode === 'navigate') {
+      try {
+        const response = await fetch(request);
+        if (response.ok) return response;
+      } catch { /* offline */ }
+      return (await cache.match('./index.html')) || Response.error();
+    }
+    return (await cache.match(request)) || fetch(request);
+  })());
 });
