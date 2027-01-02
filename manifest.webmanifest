@@ -1,6 +1,6 @@
 {
-  "name": "LedgerArc",
-  "short_name": "LedgerArc",
+  "name": "CashlyOS",
+  "short_name": "CashlyOS",
   "description": "Personal budget, payroll calendar, loan payoff, and savings trajectory tracker — offline-first with user-owned file sync.",
   "start_url": "./",
   "scope": "./",
